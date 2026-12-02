@@ -1,0 +1,325 @@
+/* 鸽子扑克 对局界面样式
+ * 画布：#mapwrap/#map 固定 1180x720，交给框架的 pan/zoom 自动适配
+ * （桌面整图可见，手机默认按宽度缩放），模块内不再做视口级响应式布局。
+ */
+
+#mapwrap {
+	position: relative;
+	width: 1180px;
+	height: 720px;
+}
+
+#map {
+	/* 框架 fit 契约：#map 必须有固有像素尺寸（client.js 用它算缩放），
+	 * 写 100% 会在窄屏被 mapwrap 收缩后二次缩放。移动端由媒体查询切换。 */
+	position: relative;
+	width: 1180px;
+	height: 720px;
+}
+
+#table {
+	position: absolute;
+	inset: 0;
+	background:
+		radial-gradient(120% 90% at 50% 30%, #2e7d4f 0%, #1a4a2a 70%, #10331c 100%);
+	background-image: url(Background.png?v=20261001g);
+	background-size: cover;
+	background-position: center;
+	border-radius: 10px;
+	box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.45);
+	overflow: hidden;
+}
+
+/* ---------- 上一墩结果 ---------- */
+
+#last_area {
+	position: absolute;
+	top: 10px;
+	left: 50%;
+	transform: translateX(-50%);
+	max-width: 94%;
+}
+
+.last_box {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+	justify-content: center;
+	background: rgba(255, 255, 255, 0.9);
+	border-radius: 10px;
+	padding: 5px 12px;
+	font-weight: bold;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.last_box img {
+	width: 34px;
+	height: 48px;
+	border-radius: 3px;
+}
+
+/* ---------- 当前墩 ---------- */
+
+#trick_area {
+	position: absolute;
+	top: 26%;
+	left: 50%;
+	transform: translateX(-50%);
+	display: flex;
+	gap: 18px;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: flex-end;
+	max-width: 96%;
+}
+
+.trick_player {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+}
+
+.trick_player .trick_cards {
+	display: flex;
+}
+
+.trick_player .trick_cards img {
+	width: 64px;
+	height: 90px;
+	border-radius: 6px;
+	background: #fff;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+	margin-left: -34px;
+}
+
+.trick_player .trick_cards img:first-child {
+	margin-left: 0;
+}
+
+.trick_player.newest .trick_cards {
+	animation: trick_pop 0.25s ease-out;
+}
+
+@keyframes trick_pop {
+	from {
+		transform: translateY(10px) scale(0.9);
+		opacity: 0.3;
+	}
+}
+
+.trick_label {
+	color: #fff;
+	font-weight: bold;
+	font-size: 14px;
+	text-shadow: 0 1px 3px #000;
+	background: rgba(0, 0, 0, 0.45);
+	padding: 1px 10px;
+	border-radius: 10px;
+	white-space: nowrap;
+}
+
+.trick_wait {
+	align-self: center;
+	color: #fffc;
+	font-style: italic;
+	border: 2px dashed #fff6;
+	border-radius: 10px;
+	padding: 18px 22px;
+}
+
+/* ---------- 手牌 ---------- */
+
+#hand {
+	position: absolute;
+	left: 50%;
+	bottom: 16px;
+	transform: translateX(-50%);
+	display: flex;
+	align-items: flex-end;
+	min-height: var(--ch, 118px);
+	--cw: 84px;
+	--ch: 118px;
+	--ov: -52px;
+}
+
+#hand .card {
+	width: var(--cw);
+	height: var(--ch);
+	margin-left: var(--ov);
+	border-radius: 8px;
+	cursor: pointer;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+	background: #fff;
+	transition: transform 0.12s ease, box-shadow 0.12s ease, outline-color 0.12s ease;
+	outline: 3px solid transparent;
+	flex: 0 0 auto;
+}
+
+#hand .card:first-child {
+	margin-left: 0;
+}
+
+#hand .card.locked {
+	cursor: default;
+}
+
+@media (hover: hover) {
+	#hand .card:not(.locked):hover {
+		transform: translateY(-10px);
+	}
+}
+
+#hand .card.selected {
+	transform: translateY(-26px);
+	box-shadow: 0 5px 12px rgba(0, 0, 0, 0.65);
+	outline-color: #ff8c00;
+}
+
+/* 纯展示提示：合法与否由服务端裁决 */
+#hand .card.must {
+	outline-color: #2e86de;
+}
+
+#hand .card.risky {
+	outline-color: #d33;
+}
+
+#hand .card.match {
+	outline-color: #2ecc71;
+}
+
+#hand .hand_hint {
+	color: #fff;
+	text-shadow: 0 1px 3px #000;
+	font-weight: bold;
+	font-style: italic;
+	padding: 8px;
+}
+
+/* ---------- 玩家色 ---------- */
+
+.role_tint_P1, #role_P1 { --ptint: #e74c3c; }
+.role_tint_P2, #role_P2 { --ptint: #27ae60; }
+.role_tint_P3, #role_P3 { --ptint: #2e86de; }
+.role_tint_P4, #role_P4 { --ptint: #b8860b; }
+.role_tint_P5, #role_P5 { --ptint: #9b59b6; }
+.role_tint_P6, #role_P6 { --ptint: #e67e22; }
+.role_tint_P7, #role_P7 { --ptint: #16a085; }
+
+.trick_label[class*="role_tint_"] {
+	background: color-mix(in srgb, var(--ptint) 75%, #000);
+}
+
+.log_who {
+	font-weight: bold;
+	color: var(--ptint, inherit);
+}
+
+/* 侧栏玩家条着色（元素 id 为 role_PN） */
+aside .role[id^="role_P"] .role_name span {
+	color: var(--ptint, inherit);
+}
+
+/* 当前行动玩家高亮（框架给 role 元素切换 .active） */
+aside .role.active {
+	background: color-mix(in srgb, var(--ptint, orange) 16%, white);
+	box-shadow: inset 4px 0 0 var(--ptint, orange);
+}
+
+/* ---------- 日志行 ---------- */
+
+.log_quiet {
+	opacity: 0.45;
+	font-style: italic;
+}
+
+.log_event {
+	font-weight: bold;
+	background: #0001;
+	border-radius: 4px;
+}
+
+/* ---------- 回合信息 ---------- */
+
+#turn_info {
+	background: rgba(255, 255, 255, 0.85);
+	border-radius: 6px;
+	margin: 4px 6px;
+	padding: 5px 8px;
+}
+
+/* ---------- 按钮 ---------- */
+
+#actions .secondary {
+	background-color: #e8e8e8;
+	font-size: 14px;
+	padding: 1px 8px;
+}
+
+/* ---------- 底部状态栏 ---------- */
+
+#status {
+	font-size: 14px;
+	min-height: 20px;
+}
+
+#status.bad {
+	color: #c0392b;
+	font-weight: bold;
+}
+
+/* ---------- 触控优化 ---------- */
+
+#hand .card, #actions button {
+	touch-action: manipulation; /* 去掉双击缩放判定带来的点按延迟 */
+	-webkit-tap-highlight-color: transparent;
+}
+
+#map {
+	user-select: none;
+	-webkit-touch-callout: none; /* 长按不弹存图菜单 */
+}
+
+/* 触屏无 hover，用按压缩暗作即时反馈 */
+@media (pointer: coarse) {
+	#hand .card:not(.locked):active {
+		filter: brightness(0.85);
+	}
+}
+
+/* 框架 html 默认黑底，letterbox 留白改随本模块毛毡主题 */
+html {
+	background-color: #0e2a1b;
+}
+
+/* ---------- 移动端（≤800px）：小画布 + 手牌双行 ----------
+ * 画布缩到 640x480，框架按宽 fit 后缩放约 0.61，84px 牌仍有 ~51px 可点；
+ * 牌多时 JS 允许 #hand 换两行（flex-wrap），play.js 同步调用 update_map_size。 */
+
+@media (max-width: 800px) {
+	#mapwrap {
+		width: 640px;
+		height: 480px;
+	}
+
+	#map {
+		width: 640px;
+		height: 480px;
+	}
+
+	#hand {
+		width: 600px;
+		bottom: 8px;
+		flex-wrap: wrap;
+		justify-content: center;
+	}
+
+	/* 动作按钮加大到 ≥44px 触控热区（含 .secondary，避免被其小尺寸规则压过） */
+	#actions button, #actions .secondary {
+		font-size: 17px;
+		line-height: 24px;
+		padding: 9px 16px;
+	}
+}
